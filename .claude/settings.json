@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make *)",
+      "Bash(uv run *)",
+      "Bash(uv sync*)",
+      "Bash(docker compose *)",
+      "Bash(alembic *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(npm run *)",
+      "Bash(npx *)",
+      "Bash(pytest*)",
+      "Bash(ruff *)",
+      "Bash(mypy *)",
+      "Bash(curl http://localhost:*)",
+      "Bash(curl https://*.fly.dev/*)"
+    ],
+    "deny": [
+      "Bash(rm -rf*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(fly secrets unset*)",
+      "Bash(fly destroy*)",
+      "Bash(make clean*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(./**/*.pem)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(fly deploy*)",
+      "Bash(fly secrets set*)",
+      "Bash(make migrate*)",
+      "Bash(make migrate-down*)"
+    ]
+  },
+  "env": {
+    "API_LOG_LEVEL": "INFO",
+    "API_ENV": "dev"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_TOOL_FILE_PATHS\" | grep -qE '\\.(py)$'; then uv run ruff format --quiet \"$CLAUDE_TOOL_FILE_PATHS\" 2>/dev/null || true; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
