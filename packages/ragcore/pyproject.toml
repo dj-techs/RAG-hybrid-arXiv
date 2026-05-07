@@ -1,0 +1,52 @@
+[project]
+name = "ragcore"
+version = "0.1.0"
+description = "Core RAG library: ingestion, retrieval, generation, evaluation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Pydantic + settings
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    # DB
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "pgvector>=0.3.6",
+    "alembic>=1.14",
+    "greenlet>=3.0",  # required by sqlalchemy async
+    # LLM
+    "anthropic>=0.40",
+    "tiktoken>=0.8",
+    # Ingestion
+    "arxiv>=2.1",
+    "pymupdf>=1.24",
+    "docling>=2.0; python_version < '3.13'",
+    "httpx>=0.27",
+    "tenacity>=9.0",
+    # Embeddings (BGE-M3)
+    "sentence-transformers>=3.2",
+    "torch>=2.4",
+    # Optional: alt embedding/rerank providers (loaded lazily)
+    "voyageai>=0.3",
+    "cohere>=5.11",
+    "openai>=1.54",
+    # Eval
+    "ragas>=0.2",
+    "datasets>=3.0",
+    # Utilities
+    "structlog>=24.4",
+    "rich>=13.9",
+    "typer>=0.13",
+    "numpy>=1.26",
+    "rank-bm25>=0.2.2",
+    "langfuse>=2.50",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ragcore"]
+
+[project.scripts]
+rag = "ragcore.cli:app"
