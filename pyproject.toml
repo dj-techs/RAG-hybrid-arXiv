@@ -1,0 +1,64 @@
+[project]
+name = "rag-prod-workspace"
+version = "0.1.0"
+description = "Production-grade RAG over arXiv ML/AI papers"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv.workspace]
+members = ["packages/ragcore", "apps/api", "apps/worker"]
+
+[tool.uv.sources]
+ragcore = { workspace = true }
+rag-api = { workspace = true }
+rag-worker = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["packages/ragcore/src/ragcore/db/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "B", "UP", "SIM", "RUF", "PT", "ASYNC"]
+ignore = ["E501"]  # line length handled by formatter
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+exclude = ["packages/ragcore/src/ragcore/db/migrations"]
+
+[[tool.mypy.overrides]]
+module = ["ragas.*", "FlagEmbedding.*", "voyageai.*", "langfuse.*", "arq.*", "docling.*", "fitz.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["packages/ragcore/tests", "apps/api/tests", "apps/worker/tests"]
+addopts = "-q --strict-markers --tb=short"
+markers = [
+    "integration: requires live postgres + redis (run with `make test-integration`)",
+    "slow: long-running (>5s)",
+    "gpu: requires CUDA",
+]
+
+[tool.coverage.run]
+source = ["packages/ragcore/src", "apps/api/src", "apps/worker/src"]
+omit = ["**/migrations/**", "**/tests/**"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
