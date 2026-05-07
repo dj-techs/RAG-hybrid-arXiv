@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "rag-prod",
+  "version": "0.1.0",
+  "description": "Operating manual + tools for the rag-prod RAG system. Bundles three subagents, six skills, three slash commands, and the rag-prod-internal MCP server.",
+  "author": {
+    "name": "dj-techs",
+    "email": "dev.dj@protonmail.com"
+  },
+  "homepage": "https://github.com/dj-techs/rag-prod",
+  "license": "MIT",
+  "keywords": [
+    "rag",
+    "retrieval",
+    "evaluation",
+    "pgvector",
+    "anthropic"
+  ],
+  "agents": [
+    "../../agents/rag-evaluator.md",
+    "../../agents/prompt-tuner.md",
+    "../../agents/corpus-curator.md"
+  ],
+  "skills": [
+    "../../skills/eval-debug/SKILL.md",
+    "../../skills/retrieval-debug/SKILL.md",
+    "../../skills/citation-audit/SKILL.md",
+    "../../skills/schema-migration/SKILL.md",
+    "../../skills/ingest-batch/SKILL.md",
+    "../../skills/tuning-experiment/SKILL.md"
+  ],
+  "commands": [
+    "./commands/eval.md",
+    "./commands/ingest.md",
+    "./commands/audit.md"
+  ],
+  "mcpServers": {
+    "rag-prod-internal": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "ragcore.mcp_server"]
+    }
+  },
+  "minClaudeCodeVersion": "1.0.0"
+}

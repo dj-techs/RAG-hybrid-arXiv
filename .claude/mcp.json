@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-mcp.json",
+  "mcpServers": {
+    "rag-prod-postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://rag:ragpass@localhost:5432/ragprod"
+      ],
+      "env": {},
+      "description": "Read-only Postgres access scoped to the rag-prod database. Use for ad-hoc queries against documents/chunks/queries/eval_runs without dropping into psql."
+    },
+    "rag-prod-fs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${workspaceFolder}/data/eval",
+        "${workspaceFolder}/docs/eval-reports",
+        "${workspaceFolder}/docs/tuning-log.md",
+        "${workspaceFolder}/configs"
+      ],
+      "description": "Filesystem access scoped to eval data, eval reports, the tuning log, and configs. Subagents read these without seeing source code or .env."
+    },
+    "rag-prod-internal": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "python", "-m", "ragcore.mcp_server"],
+      "env": {
+        "API_LOG_LEVEL": "WARNING"
+      },
+      "description": "In-house MCP server exposing rag-specific tools (run-eval, debug-retrieve, list-runs, ingest-status). Implementation under packages/ragcore/src/ragcore/mcp_server.py."
+    }
+  }
+}
