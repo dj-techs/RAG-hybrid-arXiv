@@ -1,0 +1,16 @@
+app = "rag-prod-worker"
+primary_region = "ord"
+
+[build]
+  dockerfile = "../docker/Dockerfile.worker"
+
+[env]
+  API_ENV = "prod"
+
+[processes]
+  worker = "uv run arq worker.tasks.WorkerSettings"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 2
+  memory_mb = 4096   # bigger for embedder/reranker model load

@@ -1,0 +1,32 @@
+app = "rag-prod-api"
+primary_region = "ord"
+kill_signal = "SIGINT"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "../docker/Dockerfile.api"
+
+[env]
+  API_ENV = "prod"
+  API_HOST = "0.0.0.0"
+  API_PORT = "8000"
+  PORT = "8000"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "20s"
+    timeout = "3s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 2
+  memory_mb = 2048
