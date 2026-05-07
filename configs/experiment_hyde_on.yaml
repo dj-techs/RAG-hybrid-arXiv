@@ -1,0 +1,5 @@
+# Experiment: enable HyDE (hypothetical document embedding).
+use_query_rewrite: true
+use_hyde: true
+use_rerank: true
+use_parent_expand: true

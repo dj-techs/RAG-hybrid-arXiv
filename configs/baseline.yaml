@@ -1,0 +1,16 @@
+# Baseline retrieval config — used as the eval anchor.
+# Any change here invalidates eval comparability — bump the run_id stack instead
+# by creating ``configs/<experiment>.yaml`` for tuning experiments.
+
+use_query_rewrite: true
+use_hyde: false
+use_rerank: true
+use_parent_expand: true
+
+bm25_top_k: 60
+dense_top_k: 60
+fusion_top_k: 60
+rerank_top_k: 20
+final_top_k: 8
+min_rerank_score: 0.05
+rrf_k: 60

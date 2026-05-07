@@ -1,0 +1,6 @@
+# Ablation: hybrid retrieval without cross-encoder reranking.
+use_query_rewrite: true
+use_hyde: false
+use_rerank: false
+use_parent_expand: true
+final_top_k: 8

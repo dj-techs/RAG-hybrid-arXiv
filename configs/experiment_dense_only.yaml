@@ -1,0 +1,10 @@
+# Ablation: dense-only retrieval. Used in tuning-log.md to quantify BM25's contribution.
+use_query_rewrite: true
+use_hyde: false
+use_rerank: true
+use_parent_expand: true
+bm25_top_k: 0       # disable
+dense_top_k: 60
+fusion_top_k: 60
+rerank_top_k: 20
+final_top_k: 8

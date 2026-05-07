@@ -1,0 +1,10 @@
+# Ablation: BM25-only retrieval.
+use_query_rewrite: true
+use_hyde: false
+use_rerank: true
+use_parent_expand: true
+bm25_top_k: 60
+dense_top_k: 0
+fusion_top_k: 60
+rerank_top_k: 20
+final_top_k: 8

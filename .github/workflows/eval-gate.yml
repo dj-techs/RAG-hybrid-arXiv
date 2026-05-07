@@ -1,0 +1,73 @@
+name: eval-gate
+
+on:
+  pull_request:
+    paths:
+      - "packages/ragcore/**"
+      - "apps/api/**"
+      - "configs/**"
+      - "data/eval/**"
+      - "prompts/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * *" # full nightly
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: rag
+          POSTGRES_PASSWORD: ragpass
+          POSTGRES_DB: ragprod
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rag"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DATABASE_URL: postgresql+asyncpg://rag:ragpass@localhost:5432/ragprod
+      REDIS_URL: redis://localhost:6379/0
+      GIT_SHA: ${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.5.4"
+      - run: uv python install 3.12
+      - run: uv sync --all-packages
+
+      - name: Migrate DB
+        run: uv run alembic -c packages/ragcore/alembic.ini upgrade head
+
+      - name: Bootstrap tenant + sample corpus
+        run: |
+          uv run rag tenant create --name default | tee /tmp/tenant.txt
+          uv run rag ingest arxiv --query "cat:cs.LG" --max 10
+
+      - name: Load eval set
+        run: uv run rag eval load data/eval/golden_v1.jsonl
+
+      - name: Run smoke eval (gate)
+        run: uv run rag eval run --config configs/baseline.yaml --subset smoke
+
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.sha }}
+          path: docs/eval-reports/
